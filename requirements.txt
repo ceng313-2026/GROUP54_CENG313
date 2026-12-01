@@ -4,3 +4,4 @@ matplotlib
 lightgbm
 jupyter
 scikit-learn
+requests

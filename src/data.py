@@ -1,5 +1,6 @@
 """Loading and preprocessing functions for the Forecasting Sticker Sales data."""
 import pandas as pd
+import requests
 
 CATEGORIES = ["country", "store", "product"]
 FEATURES = CATEGORIES + ["year", "month", "weekday", "dayofyear"]
@@ -22,3 +23,20 @@ def preprocess(df):
     for c in CATEGORIES:
         df[c] = df[c].astype("category")
     return df
+    
+COUNTRY_CODES = {"Canada": "CAN", "Finland": "FIN", "Italy": "ITA",
+                 "Kenya": "KEN", "Norway": "NOR", "Singapore": "SGP"}
+
+
+def load_gdp(start=2010, end=2019):
+    """Download GDP per capita (current US$) for each country and year from the World Bank."""
+    codes = ";".join(COUNTRY_CODES.values())
+    url = (f"https://api.worldbank.org/v2/country/{codes}/indicator/NY.GDP.PCAP.CD"
+           f"?date={start}:{end}&format=json&per_page=100")
+    rows = requests.get(url, timeout=30).json()[1]
+    code_to_name = {v: k for k, v in COUNTRY_CODES.items()}
+    return pd.DataFrame({
+        "country": [code_to_name[r["countryiso3code"]] for r in rows],
+        "year": [int(r["date"]) for r in rows],
+        "gdp": [r["value"] for r in rows],
+    })
