@@ -31,3 +31,14 @@ def predict(model, df):
     """Predict num_sold, converting back from log scale if the model used it."""
     guess = model.predict(df[FEATURES])
     return np.expm1(guess) if model.log_target_ else guess
+
+def train_gdp_model(df, n_estimators=1000, learning_rate=0.05):
+    """Fit LightGBM on log(num_sold / gdp), so the model learns sales relative to each country's GDP."""
+    model = lgb.LGBMRegressor(n_estimators=n_estimators, learning_rate=learning_rate, verbose=-1)
+    model.fit(df[FEATURES], np.log(df["num_sold"] / df["gdp"]))
+    return model
+
+
+def predict_gdp(model, df):
+    """Predict num_sold by multiplying the predicted sales-to-GDP ratio back by GDP."""
+    return np.exp(model.predict(df[FEATURES])) * df["gdp"].to_numpy()

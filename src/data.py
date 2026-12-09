@@ -40,3 +40,9 @@ def load_gdp(start=2010, end=2019):
         "year": [int(r["date"]) for r in rows],
         "gdp": [r["value"] for r in rows],
     })
+
+def add_gdp(df, gdp):
+    """Attach each row's GDP per capita for its country and year."""
+    df = df.copy()
+    df["year"] = df["date"].dt.year
+    return df.merge(gdp, on=["country", "year"], how="left")
