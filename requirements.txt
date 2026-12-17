@@ -5,3 +5,4 @@ lightgbm
 jupyter
 scikit-learn
 requests
+holidays
